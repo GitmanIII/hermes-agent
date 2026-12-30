@@ -110,7 +110,7 @@ Launch and control:
 | `hc run --on M --cwd DIR cargo test` | Run on another machine; its address is `M/t3` |
 | `hc exec [--on M] --cwd DIR git status` | Short exact command, here or there (60 s default, `--timeout S`, max 600; `-i` feeds piped stdin; use `hc run` for longer) |
 | `hc file read\|write\|edit [--on M] <path>` | Read, write or edit a file here or there (write replaces the whole file and creates folders; edit takes all-or-none `--old`/`--new` pairs and the old text must match once — `edit_failed` means add context) |
-| `hc attach <t>` | A person takes over the terminal; Ctrl+\ detaches |
+| `hc attach <t>` | Put this terminal on another (a person takes over); Ctrl+\ detaches. `--observe` watches without typing or resizing; `--history N` shows scrollback first |
 
 `hc run` flags: `--bg`, `--name`, `--cwd`, `--on M`, `--label k=v`, `--no-notify`, `--rm` (remove after exit), `--outlive-parent`, `--keep`, `--timeout S`, `--json`. Without `--bg` it streams and waits (180 s default, then prints `[hc] still running as t3: hc wait t3, hc read t3` and exits 124 while the program keeps running — use that address, don't duplicate). `hc run` with a template reports `first_message.sent`; if false, `hc read`, resolve readiness, then send (`hc get` keeps the failed record). Template launches allow up to 60 s for readiness, retrying startup settle failures; a plain launch waits for readiness before the first send. Local paths in `hc exec`/`hc file` start at the current folder; remote paths at that machine's home unless `--cwd`.
 
