@@ -1,7 +1,7 @@
 ---
 name: herdr
 description: "Spawn agents, keep long jobs alive, and arrange the window."
-version: 0.1.2
+version: 0.1.3
 author: GitmanIII, Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -21,7 +21,7 @@ Every command goes through `terminal`. If a command or flag is missing here, run
 
 - The user mentions Herdr, herdr-app, or herdr-core/hc, or you are running inside a herdr-core terminal (`$HC_TERMINAL_ID` is set).
 - You need agent workers or sub-agents that stay interactive, steerable, and alive beyond one tool call (coding agents, builds, tests, servers, long commands).
-- You need to talk to, wait on, read, interrupt, or clean up another terminal or agent, coordinate several workers, or run work on another machine.
+- You need to talk to, wait on, read, interrupt, or clean up another terminal or agent, coordinate several workers, message a peer agent in another Herdr tab, or run work on another machine.
 - You need to show, arrange, or change the Herdr window: spaces, tabs, panes, focus, layouts, keys, themes, or mods.
 - Do not use for a quick one-off command (`terminal` alone is enough), for the legacy Herdr TUI (`HERDR_ENV=1`, `herdr` CLI), or when Herdr is not installed and the user does not want it.
 - When the user has Herdr running, prefer `hc` workers for agents they may watch, steer, or resume; Hermes `delegate_task` children have no terminal and are invisible in Herdr.
@@ -94,7 +94,9 @@ Launch and control:
 | `hc file read\|write\|edit [--on M] <path>` | Read, write or edit a file here or there (write replaces the whole file and creates folders; edit takes all-or-none `--old`/`--new` pairs and the old text must match once — `edit_failed` means add context) |
 | `hc attach <t>` | Put this terminal on another (a person takes over); Ctrl+\ detaches. `--observe` watches without typing or resizing; `--history N` shows scrollback first |
 
-`hc run` flags: `--bg`, `--name`, `--cwd`, `--on M`, `--label k=v`, `--no-notify`, `--rm` (remove after exit), `--outlive-parent`, `--keep`, `--timeout S`, `--json`. Without `--bg` it streams and waits (180 s default, then prints `[hc] still running as t3: hc wait t3, hc read t3` and exits 124 while the program keeps running — use that address, don't duplicate). `hc run` with a template reports `first_message.sent`; if false, `hc read`, resolve readiness, then send (`hc get` keeps the failed record). Template launches allow up to 60 s for readiness, retrying startup settle failures; a plain launch waits for readiness before the first send. Local paths in `hc exec`/`hc file` start at the current folder; remote paths at that machine's home unless `--cwd`.
+`hc run` flags: `--bg`, `--name`, `--cwd`, `--on M`, `--label k=v`, `--parent P`, `--no-parent`, `--no-notify`, `--rm` (remove after exit), `--outlive-parent`, `--keep`, `--timeout S`, `--json`. Without `--bg` it streams and waits (180 s default, then prints `[hc] still running as t3: hc wait t3, hc read t3` and exits 124 while the program keeps running — use that address, don't duplicate). `hc run` with a template reports `first_message.sent`; if false, `hc read`, resolve readiness, then send (`hc get` keeps the failed record). Template launches allow up to 60 s for readiness, retrying startup settle failures; a plain launch waits for readiness before the first send. Local paths in `hc exec`/`hc file` start at the current folder; remote paths at that machine's home unless `--cwd`.
+
+`hc send` reaches any terminal or agent by address or name, not only your children; peers such as a main agent opened from a Herdr tab (parent null) exchange messages tagged `<hc from="t3z">…</hc>` in both directions. Start an independent peer with `--no-parent` — it is not your child (it survives your session, is absent from `hc wait --children`, and is addressed directly with `hc wait <name>`/`hc send <name>`); `--outlive-parent` keeps a child alive after you end. `herdr-app do tab.new --argv '["hermes"]' --task ...` starts a main agent owned by the window.
 
 ### herdr-app — the window
 
